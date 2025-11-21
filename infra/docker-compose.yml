@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # --- SONARQUBE (Calidad) ---
+  sonarqube:
+    image: sonarqube:lts-community
+    container_name: sonarqube_server
+    ports:
+      - "9000:9000"
+    environment:
+      # TRUCO EXAMEN: Evita errores de memoria en PCs de laboratorio
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+    networks:
+      - red_taller
+
+  # --- JENKINS (Automatización) ---
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: jenkins_server
+    # TRUCO EXAMEN: Usar root evita problemas de permisos para usar Docker
+    user: root
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      # VITAL: Esto permite a Jenkins crear contenedores usando el Docker de tu PC
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - sonarqube
+    networks:
+      - red_taller
+
+volumes:
+  sonar_data:
+  jenkins_home:
+
+networks:
+  red_taller:
